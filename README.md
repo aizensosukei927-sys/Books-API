@@ -1,106 +1,43 @@
-# Books API – TP6 JWT
+# Atelier 3 • Book Store
 
-Projet Express.js + MongoDB adapté au TP « Authentification JWT avec Express.js ».
+Utilisez Node.js 24 et démarrez MongoDB Community en local (service MongoDB sous Windows).
+Ouvrez ReactProject dans VS Code. Lancez les deux terminaux depuis ce dossier.
 
-## 1. Prérequis
+## Terminal 1
+    cd backend
+    npm install
+    npm start
 
-- Node.js et npm
-- MongoDB local ou une URI MongoDB accessible
-- Postman (pour les tests)
+Attendez « MongoDB connected ». Le fichier backend/.env utilise une base locale bookstore et une nouvelle clé JWT de développement. Pour retrouver vos anciens livres, remettez votre ancienne MONGO_URI dans ce fichier et redémarrez Express.
 
-## 2. Installation
+## Terminal 2
+    cd frontend
+    npm install
+    npm run dev
 
-Dans le dossier du projet :
+Ouvrez http://localhost:5173. Gardez ce port pour CORS.
+Si PowerShell bloque npm, utilisez npm.cmd à la place.
 
-```bash
-npm install
-```
+## Vérification
+1. Ouvrez Connexion puis Créer un compte. La connexion est automatique après inscription.
+2. Ajoutez Learning React, Alex Banks, 180 DH. Créez Informatique ou choisissez une catégorie existante.
+3. Recherchez BANKS puis effacez la recherche. Vérifiez les détails et rechargez la page.
+4. Modifiez le prix à 200 DH. Vérifiez le retour au catalogue, rechargez et contrôlez le compteur sur Accueil.
+5. Annulez une suppression puis confirmez-la. Rechargez pour vérifier la persistance.
+6. Dans F12 > Network, ralentissez la connexion et rechargez. Arrêtez Express avant une suppression. Le livre doit rester visible avec une erreur. Redémarrez Express.
+7. Importez Atelier3.postman_collection.json dans Postman. Exécutez les requêtes dans l’ordre sur une base de test. La collection crée un compte et une catégorie de test, puis supprime le livre de test. Le dernier GET doit répondre 404.
 
-Copier `.env.example` vers `.env`, puis configurer les variables :
+## Tâche 10 • Réponses attendues
+1. GET http://localhost:3000/api/books récupère le catalogue.
+2. Une lecture réussie renvoie 200 OK. Une revalidation du cache peut donner 304.
+3. Content-Type vaut application/json avec charset utf-8. Le corps est un tableau de documents contenant _id, title, author, price et la catégorie. Access-Control-Allow-Origin autorise http://localhost:5173.
+4. useEffect avec [] lance la lecture au montage. Avec [id], il relance la lecture quand le livre change. AbortController annule la requête au démontage.
+5. setBooks enregistre les données dans l’état et déclenche le rendu de la liste et du compteur.
 
-```env
-PORT=3000
-MONGO_URI=mongodb://127.0.0.1:27017/booksDB
-SECRET=votre_cle_secrete
-```
-
-Pour générer une clé aléatoire avec Node.js :
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Ne jamais publier le fichier `.env`.
-
-## 3. Démarrer le serveur
-
-```bash
-npm run dev
-```
-
-Le serveur démarre sur `http://localhost:3000` après la connexion à MongoDB.
-
-## 4. Tests Postman – TP6
-
-### Inscription
-
-- Méthode : `POST`
-- URL : `http://localhost:3000/register`
-- Body → raw → JSON :
-
-```json
-{
-  "userName": "etudiant1",
-  "password": "Test@123456"
-}
-```
-
-Résultat attendu : HTTP `201 Created` et `"User bien enregistre"`.
-
-### Connexion
-
-- Méthode : `POST`
-- URL : `http://localhost:3000/login`
-- Body → raw → JSON :
-
-```json
-{
-  "userName": "etudiant1",
-  "password": "Test@123456"
-}
-```
-
-Résultat attendu : HTTP `200 OK` et une chaîne JWT. Le token est signé avec HS256 et expire après une heure.
-
-### Tests d'erreur
-
-- Champs manquants : HTTP `400`
-- Username déjà utilisé : HTTP `409`
-- Utilisateur ou mot de passe incorrect : HTTP `401`
-
-Dans MongoDB Compass, vérifier que le champ `password` contient un hash bcrypt et que `role` vaut `USER`.
-
-## 5. Routes de l'API Books conservées
-
-Les routes de gestion des livres et catégories restent disponibles :
-
-- `GET /api/books`
-- `GET /api/books/:id`
-- `POST /api/books` (token requis)
-- `PUT /api/books/:id` (token requis)
-- `DELETE /api/books/:id` (token requis)
-- `GET /api/categories`
-- `GET /api/categories/:id`
-- `POST /api/categories` (token requis)
-- `PUT /api/categories/:id` (token requis)
-- `DELETE /api/categories/:id` (token requis)
-
-Pour les routes protégées, ajouter dans Postman :
-
-`Authorization: Bearer VOTRE_JWT`
-
-Le middleware vérifie la signature HS256 et l'expiration du token.
-
-## 6. Remarque
-
-Ce projet suit les champs, endpoints et paramètres JWT demandés dans le TP6, tout en conservant les fonctionnalités existantes de gestion des livres et catégories. Les tests nécessitent une instance MongoDB démarrée et doivent être exécutés dans votre environnement.
+## Où lire la solution
+- Tâches 1 à 4 • backend/app.js et backend/routes/book_routes.js
+- 5 à 12 • frontend/src/services, App.jsx et pages/BooksPage.jsx
+- 13 à 20 • components/BookForm.jsx et BookCard.jsx. L’état change après confirmation du serveur.
+- 21 à 24 • pages/BookDetailsPage.jsx et services/useBook.js
+- 25 à 28 • pages/EditBookPage.jsx réutilise le formulaire. PUT renvoie le livre modifié, map remplace le document puis navigate ouvre le catalogue.
+- 29 • frontend/.env et src/services/api.js. Seule l’adresse publique est exposée.
